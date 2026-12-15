@@ -9,8 +9,8 @@ import {
   useState,
 } from 'react'
 import type { ReactNode } from 'react'
-import { getProductById } from '../data/products'
 import { readJSON, writeJSON } from '../lib/storage'
+import { useCatalog } from './CatalogContext'
 
 const CART_KEY = 'nova.cart.v1'
 const WISHLIST_KEY = 'nova.wishlist.v1'
@@ -118,9 +118,10 @@ type StoreValue = {
 const StoreContext = createContext<StoreValue | null>(null)
 
 export function StoreProvider({ children }: { children: ReactNode }) {
+  const { byId } = useCatalog()
   const [state, dispatch] = useReducer(reducer, undefined, () => ({
-    lines: readJSON<CartLine[]>(CART_KEY, []).filter((line) => !!getProductById(line.productId)),
-    wishlist: readJSON<string[]>(WISHLIST_KEY, []).filter((id) => !!getProductById(id)),
+    lines: readJSON<CartLine[]>(CART_KEY, []).filter((line) => !!byId(line.productId)),
+    wishlist: readJSON<string[]>(WISHLIST_KEY, []).filter((id) => !!byId(id)),
   }))
   const [toasts, setToasts] = useState<Toast[]>([])
   const toastId = useRef(0)
@@ -172,7 +173,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<StoreValue>(() => {
     const subtotal = state.lines.reduce((sum, line) => {
-      const product = getProductById(line.productId)
+      const product = byId(line.productId)
       return sum + (product ? product.price * line.quantity : 0)
     }, 0)
     const itemCount = state.lines.reduce((sum, line) => sum + line.quantity, 0)
@@ -197,7 +198,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       notify,
       dismissToast,
     }
-  }, [state, toasts, addToCart, notify, dismissToast])
+  }, [state, toasts, addToCart, notify, dismissToast, byId])
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>
 }

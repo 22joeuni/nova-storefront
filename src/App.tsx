@@ -1,6 +1,7 @@
 import { Suspense, lazy } from 'react'
 import { BrowserRouter, HashRouter, Route, Routes } from 'react-router-dom'
 import { HelmetProvider } from 'react-helmet-async'
+import { CatalogProvider } from './context/CatalogContext'
 import { StoreProvider } from './context/StoreContext'
 import { Layout } from './components/Layout'
 import { Home } from './pages/Home'
@@ -13,6 +14,7 @@ const ProductDetail = lazy(() =>
 const Cart = lazy(() => import('./pages/Cart').then((m) => ({ default: m.Cart })))
 const Wishlist = lazy(() => import('./pages/Wishlist').then((m) => ({ default: m.Wishlist })))
 const NotFound = lazy(() => import('./pages/NotFound').then((m) => ({ default: m.NotFound })))
+const Admin = lazy(() => import('./pages/Admin').then((m) => ({ default: m.Admin })))
 
 function RouteFallback() {
   return (
@@ -30,23 +32,27 @@ const Router: React.ComponentType<{ children: React.ReactNode }> =
 export default function App() {
   return (
     <HelmetProvider>
-      <StoreProvider>
-        <Router>
-          <Suspense fallback={<RouteFallback />}>
-            <Routes>
-              <Route element={<Layout />}>
-                <Route index element={<Home />} />
-                <Route path="/collection" element={<Collection />} />
-                <Route path="/search" element={<Collection />} />
-                <Route path="/product/:slug" element={<ProductDetail />} />
-                <Route path="/cart" element={<Cart />} />
-                <Route path="/wishlist" element={<Wishlist />} />
-                <Route path="*" element={<NotFound />} />
-              </Route>
-            </Routes>
-          </Suspense>
-        </Router>
-      </StoreProvider>
+      <CatalogProvider>
+        <StoreProvider>
+          <Router>
+            <Suspense fallback={<RouteFallback />}>
+              <Routes>
+                {/* The admin sits outside the shop layout: no header, bag or footer. */}
+                <Route path="/admin" element={<Admin />} />
+                <Route element={<Layout />}>
+                  <Route index element={<Home />} />
+                  <Route path="/collection" element={<Collection />} />
+                  <Route path="/search" element={<Collection />} />
+                  <Route path="/product/:slug" element={<ProductDetail />} />
+                  <Route path="/cart" element={<Cart />} />
+                  <Route path="/wishlist" element={<Wishlist />} />
+                  <Route path="*" element={<NotFound />} />
+                </Route>
+              </Routes>
+            </Suspense>
+          </Router>
+        </StoreProvider>
+      </CatalogProvider>
     </HelmetProvider>
   )
 }

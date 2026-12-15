@@ -7,14 +7,15 @@ import { Drawer } from '../components/Drawer'
 import { EmptyState } from '../components/EmptyState'
 import { SortSelect } from '../components/SortSelect'
 import {
-  EMPTY_FILTERS,
   FilterPanel,
   countActiveFilters,
+  emptyFilters,
 } from '../components/FilterPanel'
 import type { Filters } from '../components/FilterPanel'
-import { PRICE_MAX, isSortValue, products } from '../data/products'
+import { isSortValue } from '../data/products'
 import type { Product, SortValue } from '../data/products'
 import { pluralize } from '../lib/format'
+import { useCatalog } from '../context/CatalogContext'
 
 function splitParam(value: string | null): string[] {
   if (!value) return []
@@ -60,6 +61,7 @@ function matchesQuery(product: Product, query: string): boolean {
 }
 
 export function Collection() {
+  const { products, priceCeiling } = useCatalog()
   const [searchParams, setSearchParams] = useSearchParams()
   const [filtersOpen, setFiltersOpen] = useState(false)
 
@@ -73,9 +75,9 @@ export function Collection() {
       categories: splitParam(searchParams.get('category')),
       sizes: splitParam(searchParams.get('size')),
       colors: splitParam(searchParams.get('color')),
-      maxPrice: Number.isFinite(maxParam) && maxParam > 0 ? maxParam : PRICE_MAX,
+      maxPrice: Number.isFinite(maxParam) && maxParam > 0 ? maxParam : priceCeiling,
     }),
-    [searchParams, maxParam],
+    [searchParams, maxParam, priceCeiling],
   )
 
   useEffect(() => {
@@ -96,7 +98,7 @@ export function Collection() {
     setOrDelete('category', nextFilters.categories.join(','))
     setOrDelete('size', nextFilters.sizes.join(','))
     setOrDelete('color', nextFilters.colors.join(','))
-    setOrDelete('max', nextFilters.maxPrice < PRICE_MAX ? String(nextFilters.maxPrice) : '')
+    setOrDelete('max', nextFilters.maxPrice < priceCeiling ? String(nextFilters.maxPrice) : '')
     setOrDelete('sort', nextSort === 'featured' ? '' : nextSort)
     setOrDelete('q', nextQuery.trim())
 
@@ -107,7 +109,7 @@ export function Collection() {
     const filtered = products.filter((product) => {
       if (!matchesQuery(product, query)) return false
       if (filters.categories.length && !filters.categories.includes(product.category)) return false
-      if (filters.maxPrice < PRICE_MAX && product.price > filters.maxPrice) return false
+      if (filters.maxPrice < priceCeiling && product.price > filters.maxPrice) return false
       if (filters.sizes.length && !filters.sizes.some((size) => product.sizes.includes(size)))
         return false
       if (
@@ -118,9 +120,9 @@ export function Collection() {
       return true
     })
     return sortProducts(filtered, sort)
-  }, [query, filters, sort])
+  }, [products, query, filters, sort, priceCeiling])
 
-  const activeCount = countActiveFilters(filters)
+  const activeCount = countActiveFilters(filters, priceCeiling)
   const heading = query
     ? `Results for “${query}”`
     : filters.categories.length === 1
@@ -203,10 +205,10 @@ export function Collection() {
                     {chip} <span aria-hidden="true">✕</span>
                   </button>
                 ))}
-                {filters.maxPrice < PRICE_MAX ? (
+                {filters.maxPrice < priceCeiling ? (
                   <button
                     type="button"
-                    onClick={() => updateParams({ filters: { ...filters, maxPrice: PRICE_MAX } })}
+                    onClick={() => updateParams({ filters: { ...filters, maxPrice: priceCeiling } })}
                     className="flex items-center gap-2 border border-line bg-white px-3 py-1.5 text-[11px] uppercase tracking-[0.14em]"
                   >
                     Under ${filters.maxPrice} <span aria-hidden="true">✕</span>
@@ -214,7 +216,7 @@ export function Collection() {
                 ) : null}
                 <button
                   type="button"
-                  onClick={() => updateParams({ filters: EMPTY_FILTERS, query: '' })}
+                  onClick={() => updateParams({ filters: emptyFilters(priceCeiling), query: '' })}
                   className="px-2 text-[11px] uppercase tracking-[0.14em] text-stone underline underline-offset-4"
                 >
                   Reset

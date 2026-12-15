@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { FiMenu, FiSearch, FiShoppingBag, FiHeart, FiX } from 'react-icons/fi'
 import { useStore } from '../context/StoreContext'
+import { useCatalog } from '../context/CatalogContext'
 import { CATEGORIES } from '../data/products'
 import { Drawer } from './Drawer'
 
@@ -16,6 +17,7 @@ const NAV = [
 
 export function Header() {
   const { itemCount, wishlist } = useStore()
+  const { content } = useCatalog()
   const [menuOpen, setMenuOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [query, setQuery] = useState('')
@@ -55,10 +57,8 @@ export function Header() {
   return (
     <header className="sticky top-0 z-40">
       <p className="bg-ink px-4 py-2.5 text-center text-[10px] uppercase tracking-[0.2em] text-bone sm:text-[11px] sm:tracking-[0.24em]">
-        <span className="sm:hidden">Free shipping over $150</span>
-        <span className="hidden sm:inline">
-          Complimentary shipping over $150 · 30-day returns
-        </span>
+        <span className="sm:hidden">{content.announcement_mobile}</span>
+        <span className="hidden sm:inline">{content.announcement_desktop}</span>
       </p>
 
       <div className="border-b border-line bg-bone/95 backdrop-blur">

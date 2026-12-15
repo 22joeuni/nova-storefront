@@ -4,13 +4,14 @@ import { Breadcrumbs } from '../components/Breadcrumbs'
 import { EmptyState } from '../components/EmptyState'
 import { ProductCard } from '../components/ProductCard'
 import { useStore } from '../context/StoreContext'
-import { getProductById } from '../data/products'
+import { useCatalog } from '../context/CatalogContext'
 import { pluralize } from '../lib/format'
 
 export function Wishlist() {
   const { wishlist } = useStore()
+  const { byId } = useCatalog()
   const saved = wishlist
-    .map((id) => getProductById(id))
+    .map((id) => byId(id))
     .filter((product): product is NonNullable<typeof product> => Boolean(product))
 
   return (

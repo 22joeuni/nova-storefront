@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useStore } from '../context/StoreContext'
+import { useCatalog } from '../context/CatalogContext'
 
 export function Footer() {
   const { notify } = useStore()
+  const { content } = useCatalog()
   const [email, setEmail] = useState('')
 
   return (
@@ -11,10 +13,7 @@ export function Footer() {
       <div className="wrap grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-4">
         <div className="lg:col-span-2">
           <p className="font-display text-2xl tracking-[0.36em]">NØVA</p>
-          <p className="mt-5 max-w-sm text-sm leading-relaxed text-ink-soft">
-            Considered essentials made in small runs. A fictional label, built as a front-end
-            portfolio demo.
-          </p>
+          <p className="mt-5 max-w-sm text-sm leading-relaxed text-ink-soft">{content.footer_blurb}</p>
 
           <form
             className="mt-8 max-w-sm"

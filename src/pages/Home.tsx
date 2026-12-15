@@ -1,15 +1,15 @@
 import { Link } from 'react-router-dom'
 import { Seo } from '../components/Seo'
 import { ProductCard } from '../components/ProductCard'
-import { products } from '../data/products'
+import { useCatalog } from '../context/CatalogContext'
 
-const CATEGORY_TILES = [
-  { name: 'Outerwear', image: '/img/alto-coat-2.jpg', copy: 'Coats and layers' },
-  { name: 'Knitwear', image: '/img/halden-crew-1.jpg', copy: 'Merino and cashmere' },
-  { name: 'Shirting', image: '/img/nord-shirt-1.jpg', copy: 'Poplin and silk' },
-  { name: 'Trousers', image: '/img/lumen-wide-3.jpg', copy: 'Wool and tencel' },
-  { name: 'Accessories', image: '/img/orbit-tote-1.jpg', copy: 'Leather and wool' },
-]
+const TILE_COPY: Record<string, string> = {
+  Outerwear: 'Coats and layers',
+  Knitwear: 'Merino and cashmere',
+  Shirting: 'Poplin and silk',
+  Trousers: 'Wool and tencel',
+  Accessories: 'Leather and wool',
+}
 
 const VALUES = [
   { title: 'Made in small runs', copy: 'Short production cycles, no overstock.' },
@@ -19,7 +19,17 @@ const VALUES = [
 ]
 
 export function Home() {
+  const { products, content, categories } = useCatalog()
   const featured = products.filter((product) => product.featured).slice(0, 4)
+  const showcase = featured.length > 0 ? featured : products.slice(0, 4)
+
+  // Each tile borrows the first photo of a piece in that category, so a seller
+  // who adds a product changes the home page without touching code.
+  const tiles = categories.map((name) => ({
+    name,
+    copy: TILE_COPY[name] ?? '',
+    image: products.find((product) => product.category === name)?.images[0] ?? '/img/hero-1.jpg',
+  }))
 
   return (
     <>
@@ -42,15 +52,16 @@ export function Home() {
           <div className="absolute inset-0 bg-gradient-to-r from-ink/60 via-ink/25 to-transparent" />
           <div className="absolute inset-0 flex items-end">
             <div className="wrap pb-12 text-bone sm:pb-16 lg:pb-20">
-              <p className="label text-bone/80">Autumn / Winter 2026</p>
+              <p className="label text-bone/80">{content.hero_eyebrow}</p>
               <h1 className="mt-5 max-w-2xl font-display text-[2.75rem] leading-[1.03] sm:text-6xl lg:text-[4.5rem]">
-                Quietly built,
-                <br />
-                worn for years.
+                {content.hero_headline.split('\n').map((line, index) => (
+                  <span key={index} className="block">
+                    {line}
+                  </span>
+                ))}
               </h1>
               <p className="mt-6 max-w-md text-sm leading-relaxed text-bone/85">
-                A small collection of coats, knitwear and leather, cut from cloth that gets better
-                with use. This is a demo storefront, built as a front-end portfolio piece.
+                {content.hero_subhead}
               </p>
               <div className="mt-9 flex flex-wrap gap-3">
                 <Link to="/collection" className="btn-primary bg-bone text-ink hover:bg-sand">
@@ -82,19 +93,19 @@ export function Home() {
       <section className="wrap py-20 lg:py-28">
         <div className="flex items-end justify-between gap-6">
           <div>
-            <p className="label text-stone">Five categories</p>
+            <p className="label text-stone">{categories.length} categories</p>
             <h2 className="mt-3 text-4xl lg:text-5xl">Shop by category</h2>
           </div>
           <Link
             to="/collection"
             className="hidden text-[11px] uppercase tracking-[0.18em] text-ink link-underline sm:inline-block"
           >
-            View all 14 pieces
+            View all {products.length} pieces
           </Link>
         </div>
 
         <div className="mt-10 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5 lg:gap-5">
-          {CATEGORY_TILES.map((tile) => (
+          {tiles.map((tile) => (
             <Link
               key={tile.name}
               to={`/collection?category=${tile.name}`}
@@ -141,7 +152,7 @@ export function Home() {
           </div>
 
           <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 lg:grid-cols-4 lg:gap-x-6">
-            {featured.map((product, index) => (
+            {showcase.map((product, index) => (
               <ProductCard key={product.id} product={product} priority={index < 2} />
             ))}
           </div>
@@ -151,18 +162,12 @@ export function Home() {
       <section className="wrap grid items-center gap-12 py-20 lg:grid-cols-2 lg:gap-20 lg:py-28">
         <div className="order-2 lg:order-1">
           <p className="label text-stone">The atelier</p>
-          <h2 className="mt-4 text-4xl leading-tight lg:text-5xl">
-            Fewer pieces, made properly, kept longer.
-          </h2>
+          <h2 className="mt-4 text-4xl leading-tight lg:text-5xl">{content.atelier_heading}</h2>
           <p className="mt-6 max-w-md text-sm leading-relaxed text-ink-soft">
-            NØVA is a fictional label built for this demo, but the idea behind it is real: a
-            storefront should get out of the way. No countdown timers, no urgency, no carousel that
-            moves on its own. Clear categories, honest product pages, and a bag that remembers what
-            you put in it.
+            {content.atelier_paragraph}
           </p>
           <p className="mt-4 max-w-md text-sm leading-relaxed text-ink-soft">
-            Everything you see here is client-side React — the cart and wishlist live in your
-            browser, and the checkout is a deliberate placeholder.
+            {content.atelier_paragraph_2}
           </p>
           <Link to="/collection" className="btn-ghost mt-9">
             Browse the collection

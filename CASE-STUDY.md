@@ -8,7 +8,7 @@ NØVA is a mock redesign of a mid-market fashion storefront, rebuilt as a single
 
 The result is a working demo storefront with 14 products across five categories: a landing page, a filterable collection, product detail pages, a persistent cart and wishlist, search, sorting, responsive mobile navigation, and a deliberate placeholder at the checkout step.
 
-Everything runs in the browser. No backend, no API key, no paid service. The catalogue is a typed data file; the cart and wishlist persist to `localStorage`.
+The first version ran entirely in the browser, with the catalogue as a typed data file. It has since grown a seller admin on a real database (see [v1.1](#v11--the-shop-gets-an-editor)); the cart and wishlist still live in `localStorage`, and checkout is still a placeholder.
 
 **It is a demo, not a shop.** No payment is taken, nothing ships, no real brand is represented. Photography is placeholder imagery from Unsplash (see `ATTRIBUTIONS.md`).
 
@@ -18,7 +18,7 @@ Sole developer: research, UX decisions, visual design, front-end implementation 
 
 In scope: brand direction (palette, type, spacing, tone of voice); page architecture and component library; a 14-product catalogue with size and colour variants; interaction design for filtering, sorting, search, cart, wishlist and mobile navigation; accessibility and SEO basics; screenshot QA at 1440 px and 390 px.
 
-Out of scope by design: payments, authentication, inventory, order management, and a live deployment URL (hosting needs an account, so it is left to the owner).
+Out of scope in v1.0: payments, authentication, inventory and order management. (v1.1 added authentication and stock, because the seller needed them.)
 
 ## UX Audit (heuristic)
 
@@ -86,10 +86,11 @@ The first three matter most: discovery and mobile layout decide whether anyone r
 | Routing | React Router 7 | Client-side routes, URL as state |
 | Metadata | react-helmet-async | Per-route `<head>` management |
 | Icons | react-icons (Feather) | Small, consistent stroke icons |
-| State | React context + `localStorage` | No backend needed for a demo |
+| State | React context + `localStorage` | Cart and wishlist need no account |
+| Data | Supabase (Postgres, auth, storage) | A real backend the seller can edit, with no server to run and no cost |
 | QA | Puppeteer + headless Chrome | Screenshots, behaviour checks, single-file verification |
 
-No paid services, no API keys, no analytics, no tracking.
+No paid services, no analytics, no tracking. The database is on Supabase's free tier; the public key it ships with can only read.
 
 ## Screenshots
 
@@ -174,6 +175,39 @@ No environment variables required. The site has not been deployed as part of thi
 ### Single-file build
 
 There is also a self-contained `nova-storefront.html`: JS, CSS, all 41 photographs and both fonts inlined, with hash routing so it opens from a double-click with no server and no network. Images are resized to 900 px wide in that build to keep the file at ~6.7 MB; the full-resolution originals ship in the project.
+
+## v1.1 — the shop gets an editor
+
+The brief changed: the storefront had to be handed to a seller who is not a
+developer, and her edits had to reach every visitor. That rules out a
+browser-only editor, so the catalogue moved behind a real backend.
+
+**What changed.** Products and site copy live in Postgres. A `/admin` route
+holds the seller's login and two screens: a product list with an editor form,
+and a plain-language form for the announcement bar, hero, atelier section and
+footer. Photos upload to object storage, shrunk to 1600 px in the browser first.
+The public storefront reads the same tables and keeps the bundled catalogue as a
+fallback, so the installed app still opens with no network.
+
+**Why Supabase.** Postgres, auth, a REST API and file storage with no server to
+run and no monthly cost. A CMS or a commerce platform would have meant a second
+data model and a subscription for a 14-product demo.
+
+**Security, stated plainly.** The browser ships an anon key; that key is
+designed to be public and can only read. Every write is checked in the database
+against an `editors` table, not by the UI, so a signed-in stranger gets nowhere.
+Public sign-up is turned off as well, and the storage bucket only accepts
+uploads from an editor. There is no service-role key anywhere in the client.
+
+**What it cost.** The initial bundle grew from about 103 kB to 108 kB gzipped,
+most of it the Supabase client; the admin is a separate chunk that shoppers
+never download. Two claims in the original write-up are now false and are
+corrected above: the site is no longer front-end only, and inventory states
+exist.
+
+**What it does not do.** No order management, no payments, no multi-editor roles,
+no draft or preview state: saving publishes. For one seller on one shop that is
+the right amount of software.
 
 ## Results
 

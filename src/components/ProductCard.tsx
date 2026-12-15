@@ -18,8 +18,8 @@ export function ProductCard({ product, priority = false }: { product: Product; p
       >
         <div className="relative aspect-[4/5] overflow-hidden bg-sand">
           <img
-            src={product.images[0]}
-            alt={`${product.name} in ${product.colors[0].name}`}
+            src={product.images[0] ?? '/img/hero-1.jpg'}
+            alt={`${product.name}${product.colors[0] ? ` in ${product.colors[0].name}` : ''}`}
             width={1000}
             height={1250}
             loading={priority ? 'eager' : 'lazy'}
@@ -81,6 +81,11 @@ export function ProductCard({ product, priority = false }: { product: Product; p
             {product.compareAtPrice ? (
               <span className="ml-2 text-stone line-through">
                 {formatPrice(product.compareAtPrice)}
+              </span>
+            ) : null}
+            {product.stock === 0 ? (
+              <span className="ml-2 text-[10px] uppercase tracking-[0.14em] text-bronze">
+                Sold out
               </span>
             ) : null}
           </p>

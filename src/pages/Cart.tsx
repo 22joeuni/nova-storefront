@@ -6,7 +6,7 @@ import { EmptyState } from '../components/EmptyState'
 import { ProductCard } from '../components/ProductCard'
 import { QuantityStepper } from '../components/QuantityStepper'
 import { FREE_SHIPPING_THRESHOLD, useStore } from '../context/StoreContext'
-import { getProductById, products } from '../data/products'
+import { useCatalog } from '../context/CatalogContext'
 import { formatPrice, pluralize } from '../lib/format'
 
 export function Cart() {
@@ -21,6 +21,7 @@ export function Cart() {
     removeLine,
     notify,
   } = useStore()
+  const { products, byId } = useCatalog()
   const [checkoutOpen, setCheckoutOpen] = useState(false)
 
   useEffect(() => {
@@ -91,7 +92,7 @@ export function Cart() {
 
               <ul className="divide-y divide-line border-y border-line">
                 {lines.map((line) => {
-                  const product = getProductById(line.productId)
+                  const product = byId(line.productId)
                   if (!product) return null
                   return (
                     <li key={line.key} className="flex gap-5 py-6">

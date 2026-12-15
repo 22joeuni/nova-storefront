@@ -1,4 +1,4 @@
-import { ALL_COLORS, ALL_SIZES, CATEGORIES, PRICE_MAX, products } from '../data/products'
+import { useCatalog } from '../context/CatalogContext'
 import { formatPrice } from '../lib/format'
 
 export type Filters = {
@@ -8,19 +8,17 @@ export type Filters = {
   maxPrice: number
 }
 
-export const EMPTY_FILTERS: Filters = {
-  categories: [],
-  sizes: [],
-  colors: [],
-  maxPrice: PRICE_MAX,
+/** A fresh set of filters, with the price ceiling the catalogue currently has. */
+export function emptyFilters(ceiling: number): Filters {
+  return { categories: [], sizes: [], colors: [], maxPrice: ceiling }
 }
 
-export function countActiveFilters(filters: Filters): number {
+export function countActiveFilters(filters: Filters, ceiling: number): number {
   return (
     filters.categories.length +
     filters.sizes.length +
     filters.colors.length +
-    (filters.maxPrice < PRICE_MAX ? 1 : 0)
+    (filters.maxPrice < ceiling ? 1 : 0)
   )
 }
 
@@ -33,6 +31,8 @@ type FilterPanelProps = {
 }
 
 export function FilterPanel({ filters, onChange, idPrefix = 'filter', heading = true }: FilterPanelProps) {
+  const { categories, categoryCounts, sizes, colors, priceCeiling } = useCatalog()
+
   const toggle = (key: 'categories' | 'sizes' | 'colors', value: string) => {
     const current = filters[key]
     onChange({
@@ -41,23 +41,18 @@ export function FilterPanel({ filters, onChange, idPrefix = 'filter', heading = 
     })
   }
 
-  const categoryCounts = new Map<string, number>()
-  for (const product of products) {
-    categoryCounts.set(product.category, (categoryCounts.get(product.category) ?? 0) + 1)
-  }
-
   return (
     <div className="space-y-9">
       <div
         className={`flex items-center ${heading ? 'justify-between' : 'justify-end'} ${
-          heading || countActiveFilters(filters) > 0 ? '' : 'hidden'
+          heading || countActiveFilters(filters, priceCeiling) > 0 ? '' : 'hidden'
         }`}
       >
         {heading ? <p className="label">Filters</p> : null}
-        {countActiveFilters(filters) > 0 ? (
+        {countActiveFilters(filters, priceCeiling) > 0 ? (
           <button
             type="button"
-            onClick={() => onChange(EMPTY_FILTERS)}
+            onClick={() => onChange(emptyFilters(priceCeiling))}
             className="text-[11px] uppercase tracking-[0.16em] text-stone underline underline-offset-4 transition-colors hover:text-ink"
           >
             Clear all
@@ -68,7 +63,7 @@ export function FilterPanel({ filters, onChange, idPrefix = 'filter', heading = 
       <fieldset>
         <legend className="label text-stone">Category</legend>
         <div className="mt-4 space-y-2.5">
-          {CATEGORIES.map((category) => {
+          {categories.map((category) => {
             const id = `${idPrefix}-cat-${category}`
             return (
               <label key={category} htmlFor={id} className="flex cursor-pointer items-center gap-3 text-sm">
@@ -96,16 +91,16 @@ export function FilterPanel({ filters, onChange, idPrefix = 'filter', heading = 
           <input
             id={`${idPrefix}-price`}
             type="range"
-            min={50}
-            max={PRICE_MAX}
+            min={0}
+            max={priceCeiling}
             step={5}
             value={filters.maxPrice}
             onChange={(event) => onChange({ ...filters, maxPrice: Number(event.target.value) })}
             className="mt-3 w-full accent-ink"
           />
           <div className="mt-1 flex justify-between text-[11px] text-stone">
-            <span>$50</span>
-            <span>{formatPrice(PRICE_MAX)}</span>
+            <span>$0</span>
+            <span>{formatPrice(priceCeiling)}</span>
           </div>
         </div>
       </fieldset>
@@ -113,7 +108,7 @@ export function FilterPanel({ filters, onChange, idPrefix = 'filter', heading = 
       <fieldset>
         <legend className="label text-stone">Size</legend>
         <div className="mt-4 flex flex-wrap gap-2">
-          {ALL_SIZES.map((size) => {
+          {sizes.map((size) => {
             const active = filters.sizes.includes(size)
             return (
               <button
@@ -137,7 +132,7 @@ export function FilterPanel({ filters, onChange, idPrefix = 'filter', heading = 
       <fieldset>
         <legend className="label text-stone">Colour</legend>
         <div className="mt-4 flex flex-wrap gap-2.5">
-          {ALL_COLORS.map((color) => {
+          {colors.map((color) => {
             const active = filters.colors.includes(color.name)
             return (
               <button

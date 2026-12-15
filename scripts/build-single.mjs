@@ -1,9 +1,28 @@
 // Packages the production build into one HTML file that opens from disk.
 import fs from 'node:fs'
 import path from 'node:path'
+import { execFileSync } from 'node:child_process'
 
 const dist = 'dist-single'
 const imgDir = '/tmp/single-img'
+
+// The inlined photos are a resized copy of public/img (900 px wide keeps the
+// single file near 6.5 MB instead of 12). Build that copy if it is not there.
+if (!fs.existsSync(imgDir)) {
+  fs.mkdirSync(imgDir, { recursive: true })
+  for (const file of fs.readdirSync('public/img')) {
+    if (!file.endsWith('.jpg')) continue
+    const source = path.join('public/img', file)
+    const target = path.join(imgDir, file)
+    try {
+      execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', source, '-vf', 'scale=900:-1', target])
+    } catch {
+      fs.copyFileSync(source, target)
+    }
+  }
+  console.log(`prepared ${fs.readdirSync(imgDir).length} images in ${imgDir}`)
+}
+
 const html = fs.readFileSync(path.join(dist, 'index.html'), 'utf8')
 
 const dataUri = (file) => `data:image/jpeg;base64,${fs.readFileSync(file).toString('base64')}`

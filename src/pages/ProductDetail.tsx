@@ -7,14 +7,15 @@ import { ProductCard } from '../components/ProductCard'
 import { QuantityStepper } from '../components/QuantityStepper'
 import { Stars } from '../components/Stars'
 import { FREE_SHIPPING_THRESHOLD, useStore } from '../context/StoreContext'
-import { getProductBySlug, relatedProducts } from '../data/products'
+import { useCatalog } from '../context/CatalogContext'
 import { formatPrice } from '../lib/format'
 
 const SECTIONS = ['Details', 'Materials & care', 'Description', 'Shipping & returns'] as const
 
 export function ProductDetail() {
   const { slug } = useParams<{ slug: string }>()
-  const product = getProductBySlug(slug)
+  const { bySlug, related } = useCatalog()
+  const product = bySlug(slug ?? '')
   const { addToCart, toggleWishlist, isWishlisted, notify } = useStore()
 
   const [imageIndex, setImageIndex] = useState(0)
@@ -45,7 +46,8 @@ export function ProductDetail() {
   }
 
   const saved = isWishlisted(product.id)
-  const related = relatedProducts(product)
+  const relatedPieces = related(product)
+  const soldOut = product.stock === 0
 
   const handleAdd = () => {
     if (!size) {
@@ -80,7 +82,10 @@ export function ProductDetail() {
             '@type': 'Offer',
             price: product.price,
             priceCurrency: 'USD',
-            availability: 'https://schema.org/InStock',
+            availability:
+              product.stock === 0
+                ? 'https://schema.org/OutOfStock'
+                : 'https://schema.org/InStock',
           },
         }}
       />
@@ -159,7 +164,15 @@ export function ProductDetail() {
               ) : null}
             </div>
 
-            <p className="mt-6 max-w-md text-sm leading-relaxed text-ink-soft">{product.summary}</p>
+            <p
+              className={`mt-3 text-[11px] uppercase tracking-[0.16em] ${
+                soldOut ? 'text-bronze' : 'text-stone'
+              }`}
+            >
+              {soldOut ? 'Sold out' : product.stock <= 3 ? `Only ${product.stock} left` : 'In stock'}
+            </p>
+
+            <p className="mt-5 max-w-md text-sm leading-relaxed text-ink-soft">{product.summary}</p>
 
             <div className="mt-8">
               <p className="label text-stone">
@@ -218,13 +231,19 @@ export function ProductDetail() {
             </div>
 
             <div className="mt-8 flex flex-wrap items-center gap-3">
-              <QuantityStepper value={quantity} onChange={setQuantity} label="Quantity" />
+              <QuantityStepper
+                value={quantity}
+                onChange={setQuantity}
+                label="Quantity"
+                max={Math.min(10, Math.max(1, product.stock))}
+              />
               <button
                 type="button"
                 onClick={handleAdd}
+                disabled={soldOut}
                 className="btn-primary order-last w-full whitespace-nowrap sm:order-none sm:w-auto sm:flex-1"
               >
-                Add to bag — {formatPrice(product.price * quantity)}
+                {soldOut ? 'Sold out' : `Add to bag — ${formatPrice(product.price * quantity)}`}
               </button>
               <button
                 type="button"
@@ -305,7 +324,7 @@ export function ProductDetail() {
             </Link>
           </div>
           <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 lg:grid-cols-4 lg:gap-x-6">
-            {related.map((item) => (
+            {relatedPieces.map((item) => (
               <ProductCard key={item.id} product={item} />
             ))}
           </div>
