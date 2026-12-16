@@ -8,6 +8,7 @@ import { QuantityStepper } from '../components/QuantityStepper'
 import { FREE_SHIPPING_THRESHOLD, useStore } from '../context/StoreContext'
 import { useCatalog } from '../context/CatalogContext'
 import { formatPrice, pluralize } from '../lib/format'
+import { resolveImage } from '../lib/images'
 
 export function Cart() {
   const {
@@ -98,7 +99,7 @@ export function Cart() {
                     <li key={line.key} className="flex gap-5 py-6">
                       <Link to={`/product/${product.slug}`} className="shrink-0">
                         <img
-                          src={product.images[0]}
+                          src={resolveImage(product.images[0], product.id)}
                           alt={product.name}
                           width={1000}
                           height={1250}

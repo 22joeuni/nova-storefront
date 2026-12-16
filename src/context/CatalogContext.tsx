@@ -4,11 +4,11 @@ import { CATEGORIES, products as bundledProducts } from '../data/products'
 import type { ColorOption, Product } from '../data/products'
 import { CONTENT_DEFAULTS } from '../data/content'
 import type { SiteContent } from '../data/content'
-import { fetchCatalog, readCachedCatalog, writeCachedCatalog } from '../lib/catalog'
+import { fetchCatalog } from '../lib/catalog'
 import { isSupabaseConfigured } from '../lib/supabase'
 
 /** Where the catalogue on screen came from. */
-export type CatalogSource = 'bundled' | 'cache' | 'live'
+export type CatalogSource = 'bundled' | 'live'
 
 type CatalogValue = {
   products: Product[]
@@ -39,10 +39,9 @@ function sizeRank(size: string): number {
 }
 
 export function CatalogProvider({ children }: { children: ReactNode }) {
-  const [snapshot] = useState(() => readCachedCatalog())
-  const [products, setProducts] = useState<Product[]>(snapshot?.products ?? bundledProducts)
-  const [content, setContent] = useState<SiteContent>(snapshot?.content ?? CONTENT_DEFAULTS)
-  const [source, setSource] = useState<CatalogSource>(snapshot ? 'cache' : 'bundled')
+  const [products, setProducts] = useState<Product[]>(bundledProducts)
+  const [content, setContent] = useState<SiteContent>(CONTENT_DEFAULTS)
+  const [source, setSource] = useState<CatalogSource>('bundled')
   const [loading, setLoading] = useState(isSupabaseConfigured)
   const [error, setError] = useState<string | null>(null)
 
@@ -55,7 +54,6 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
       setContent(next.content)
       setSource('live')
       setError(null)
-      writeCachedCatalog(next)
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Could not reach the shop database.')
     } finally {

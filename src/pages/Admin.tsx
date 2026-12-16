@@ -9,6 +9,7 @@ import { CONTENT_FIELDS, CONTENT_GROUPS } from '../data/content'
 import type { SiteContent } from '../data/content'
 import type { Product } from '../data/products'
 import { formatPrice } from '../lib/format'
+import { resolveImage } from '../lib/images'
 import { AdminProductForm } from './AdminProductForm'
 
 function AdminBar({
@@ -171,7 +172,7 @@ function ProductRow({
       <div className="flex min-w-0 flex-1 items-center gap-4">
         {product.images[0] ? (
           <img
-            src={product.images[0]}
+            src={resolveImage(product.images[0], product.id)}
             alt=""
             className="h-20 w-16 shrink-0 border border-line object-cover"
             loading="lazy"

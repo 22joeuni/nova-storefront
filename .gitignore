@@ -6,3 +6,8 @@ dist-single
 .env
 
 .env.local
+
+# Android build output and signing material (see android-src/README.md)
+*.apk
+*.jks
+*.keystore

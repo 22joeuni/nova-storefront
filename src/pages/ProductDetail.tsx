@@ -9,6 +9,7 @@ import { Stars } from '../components/Stars'
 import { FREE_SHIPPING_THRESHOLD, useStore } from '../context/StoreContext'
 import { useCatalog } from '../context/CatalogContext'
 import { formatPrice } from '../lib/format'
+import { resolveImage } from '../lib/images'
 
 const SECTIONS = ['Details', 'Materials & care', 'Description', 'Shipping & returns'] as const
 
@@ -104,7 +105,7 @@ export function ProductDetail() {
           <div>
             <div className="aspect-[4/5] overflow-hidden bg-sand">
               <img
-                src={product.images[imageIndex]}
+                src={resolveImage(product.images[imageIndex], product.id, imageIndex)}
                 alt={`${product.name} in ${color}, view ${imageIndex + 1}`}
                 width={1000}
                 height={1250}
@@ -126,7 +127,7 @@ export function ProductDetail() {
                     }`}
                   >
                     <img
-                      src={image}
+                      src={resolveImage(image, product.id, index)}
                       alt=""
                       width={1000}
                       height={1250}

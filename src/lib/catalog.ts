@@ -30,8 +30,6 @@ export type ProductRow = {
 export const PRODUCT_COLUMNS =
   'id,slug,name,category,price,compare_at_price,colors,sizes,rating,review_count,popularity,released_at,featured,badge,images,summary,description,details,materials,care,stock'
 
-export const CACHE_KEY = 'nova.catalog.v1'
-
 export type CatalogSnapshot = {
   products: Product[]
   content: SiteContent
@@ -210,28 +208,4 @@ export async function fetchIsEditor(userId: string): Promise<boolean> {
     .maybeSingle()
   if (error) return false
   return Boolean(data)
-}
-
-export function readCachedCatalog(): CatalogSnapshot | null {
-  try {
-    const raw = window.localStorage.getItem(CACHE_KEY)
-    if (!raw) return null
-    const parsed = JSON.parse(raw) as CatalogSnapshot
-    if (!parsed || !Array.isArray(parsed.products) || parsed.products.length === 0) return null
-    return {
-      products: parsed.products,
-      content: { ...CONTENT_DEFAULTS, ...(parsed.content ?? {}) },
-      fetchedAt: parsed.fetchedAt ?? '',
-    }
-  } catch {
-    return null
-  }
-}
-
-export function writeCachedCatalog(snapshot: CatalogSnapshot): void {
-  try {
-    window.localStorage.setItem(CACHE_KEY, JSON.stringify(snapshot))
-  } catch {
-    // A full or blocked store only costs the offline copy, never the page.
-  }
 }

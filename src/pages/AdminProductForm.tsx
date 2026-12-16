@@ -5,6 +5,7 @@ import { CATEGORIES } from '../data/products'
 import type { Product } from '../data/products'
 import { saveProduct, uploadProductImage } from '../lib/catalog'
 import { prepareImage } from '../lib/image'
+import { resolveImage } from '../lib/images'
 
 const BADGES: { value: string; label: string }[] = [
   { value: '', label: 'No badge' },
@@ -370,7 +371,7 @@ export function AdminProductForm({
             {draft.images.map((image, index) => (
               <div key={`${image}-${index}`} className="relative">
                 <img
-                  src={image}
+                  src={resolveImage(image, draft.id, index)}
                   alt=""
                   className={`h-28 w-22 border object-cover ${index === 0 ? 'border-ink' : 'border-line'}`}
                 />

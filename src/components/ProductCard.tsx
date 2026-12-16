@@ -4,6 +4,7 @@ import type { Product } from '../data/products'
 import { formatPrice } from '../lib/format'
 import { useStore } from '../context/StoreContext'
 import { Stars } from './Stars'
+import { resolveImage } from '../lib/images'
 
 export function ProductCard({ product, priority = false }: { product: Product; priority?: boolean }) {
   const { toggleWishlist, isWishlisted, notify } = useStore()
@@ -18,7 +19,7 @@ export function ProductCard({ product, priority = false }: { product: Product; p
       >
         <div className="relative aspect-[4/5] overflow-hidden bg-sand">
           <img
-            src={product.images[0] ?? '/img/hero-1.jpg'}
+            src={resolveImage(product.images[0], product.id)}
             alt={`${product.name}${product.colors[0] ? ` in ${product.colors[0].name}` : ''}`}
             width={1000}
             height={1250}

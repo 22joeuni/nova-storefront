@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { Seo } from '../components/Seo'
 import { ProductCard } from '../components/ProductCard'
 import { useCatalog } from '../context/CatalogContext'
+import { resolveImage } from '../lib/images'
 
 const TILE_COPY: Record<string, string> = {
   Outerwear: 'Coats and layers',
@@ -28,7 +29,10 @@ export function Home() {
   const tiles = categories.map((name) => ({
     name,
     copy: TILE_COPY[name] ?? '',
-    image: products.find((product) => product.category === name)?.images[0] ?? '/img/hero-1.jpg',
+    image: (() => {
+      const first = products.find((product) => product.category === name)
+      return resolveImage(first?.images[0], first?.id)
+    })(),
   }))
 
   return (
